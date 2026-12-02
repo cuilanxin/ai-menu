@@ -68,7 +68,11 @@ export const themes: ThemeItem[] = [
   { key: "violet", name: "暗紫罗兰", color: "#8b7cf8", rgb: "139, 124, 248" },
   { key: "blue", name: "暗蓝电光", color: "#4d8bff", rgb: "77, 139, 255" },
   { key: "emerald", name: "暗青翡翠", color: "#34d399", rgb: "52, 211, 153" },
-  { key: "crimson", name: "暗红绯色", color: "#f43f5e", rgb: "244, 63, 94" }
+  { key: "crimson", name: "暗红绯色", color: "#f43f5e", rgb: "244, 63, 94" },
+  { key: "bright-cyan", name: "亮青蓝", color: "#38bdf8", rgb: "56, 189, 248" },
+  { key: "bright-violet", name: "亮紫罗兰", color: "#a78bfa", rgb: "167, 139, 250" },
+  { key: "bright-emerald", name: "亮翡翠", color: "#4ade80", rgb: "74, 222, 128" },
+  { key: "bright-silver", name: "银白", color: "#cbd5e1", rgb: "203, 213, 225" }
 ];
 
 export function brighten(rgb: string): string {

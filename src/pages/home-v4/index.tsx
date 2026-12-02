@@ -106,7 +106,10 @@ function HomeV3() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [themePopOpen, setThemePopOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [notifyOpen, setNotifyOpen] = useState(false);
+
+  const [userPopOpen, setUserPopOpen] = useState(false);
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [loggedOut, setLoggedOut] = useState(false);
   const [msgLoading, setMsgLoading] = useState(false);
   const [calMonth, setCalMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
@@ -212,7 +215,10 @@ function HomeV3() {
       setMenuOpen(false);
       setThemePopOpen(false);
       setCalendarOpen(false);
-      setNotifyOpen(false);
+
+      setUserPopOpen(false);
+      setLogoutConfirm(false);
+
       setIconCtx(c => ({ ...c, open: false }));
       setCtx(c => (c.open ? { ...c, open: false } : c));
     };
@@ -247,6 +253,16 @@ function HomeV3() {
   const desktopApps = allApps.filter(a => installed[a.name]);
 
   const [arrangeVersion, setArrangeVersion] = useState(0);
+  const [globalSearch, setGlobalSearch] = useState("");
+
+  const gkw = globalSearch.trim().toLowerCase();
+  const globalResults = gkw
+    ? allApps.filter(
+        a =>
+          a.name.toLowerCase().includes(gkw) ||
+          a.desc.toLowerCase().includes(gkw)
+      )
+    : [];
 
   useEffect(() => {
     try {
@@ -612,6 +628,88 @@ function HomeV3() {
         </div>
       </div>
 
+
+      <div className={styles.topRight}>
+        <div className={styles.userWrap}>
+          <button
+            className={`${styles.userBtn} ${userPopOpen ? styles.open : ""}`}
+            title="用户信息"
+            onClick={e => {
+              e.stopPropagation();
+              setUserPopOpen(v => !v);
+              setMenuOpen(false);
+              setThemePopOpen(false);
+              setCalendarOpen(false);
+              setCtx(c => ({ ...c, open: false }));
+            }}
+          >
+            <span className={styles.userAvatar}>O</span>
+            <span className={styles.userName}>OPERATOR</span>
+          </button>
+          <div
+            className={`${styles.userPop} ${userPopOpen ? styles.open : ""}`}
+            onClick={e => e.stopPropagation()}
+          >
+            <div className={styles.userPopInfo}>
+              <span className={styles.userAvatarBig}>O</span>
+              <div>
+                <div className={styles.userPopName}>OPERATOR</div>
+                <div className={styles.userPopRole}>系统管理员 · Administrator</div>
+              </div>
+            </div>
+            <button
+              className={styles.logoutBtn}
+              onClick={() => {
+                setUserPopOpen(false);
+                setLogoutConfirm(true);
+              }}
+            >
+              退出系统
+            </button>
+          </div>
+        </div>
+        <div className={styles.notifyPanel} onClick={e => e.stopPropagation()}>
+          <div className={styles.notifyHead}>
+            <span>通知</span>
+            <button
+              className={styles.notifyClear}
+              onClick={e => {
+                e.stopPropagation();
+                refreshMessages();
+              }}
+            >
+              刷新
+            </button>
+            {notices.length > 0 && (
+              <button
+                className={styles.notifyClear}
+                onClick={e => {
+                  e.stopPropagation();
+                  setNotices([]);
+                }}
+              >
+                全部清除
+              </button>
+            )}
+          </div>
+          {notices.length === 0 ? (
+            <div className={styles.notifyEmpty}>没有新通知</div>
+          ) : (
+            <div className={styles.notifyList}>
+              {notices.map(n => (
+                <div key={n.id} className={styles.noticeItem}>
+                  <div className={styles.noticeInfo}>
+                    <div className={styles.noticeTitle}>{n.title}</div>
+                    <div className={styles.noticeBody}>{n.body}</div>
+                  </div>
+                  <span className={styles.noticeTime}>{n.time}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
       <div className={styles.taskbar}>
         <button
           className={`${styles.startBtn} ${menuOpen ? styles.open : ""}`}
@@ -620,7 +718,7 @@ function HomeV3() {
             setMenuOpen(v => !v);
             setThemePopOpen(false);
             setCalendarOpen(false);
-            setNotifyOpen(false);
+
             setCtx(c => ({ ...c, open: false }));
           }}
         >
@@ -632,10 +730,19 @@ function HomeV3() {
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
-          指挥中心
+          智慧搜索
         </button>
+        <div className={styles.tbDuty}>
+          <span className={styles.tbDutyLabel}>当日值班：</span>
+          {todayDuty.map(p => (
+            <span key={p.name} className={styles.tbDutyPerson}>
+              {p.name} <i>{formatPhone(p.phone)}</i>
+            </span>
+          ))}
+        </div>
         <div className={styles.tasks}>
           {Object.entries(wins).map(([name, w]) => (
             <button
@@ -648,72 +755,48 @@ function HomeV3() {
             </button>
           ))}
         </div>
-        <button
-          className={styles.themeBtn}
-          title="切换主题色"
-          onClick={e => {
-            e.stopPropagation();
-            setThemePopOpen(v => !v);
-            setMenuOpen(false);
-            setCalendarOpen(false);
-            setNotifyOpen(false);
-            setCtx(c => ({ ...c, open: false }));
-          }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        <div className={styles.themeWrap}>
+          <button
+            className={styles.themeBtn}
+            title="切换主题色"
+            onClick={e => {
+              e.stopPropagation();
+              setThemePopOpen(v => !v);
+              setMenuOpen(false);
+              setCalendarOpen(false);
+              setCtx(c => ({ ...c, open: false }));
+            }}
           >
-            <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
-          </svg>
-        </button>
-        <button
-          className={`${styles.notifyBtn} ${notifyOpen ? styles.open : ""}`}
-          title="通知"
-          onClick={e => {
-            e.stopPropagation();
-            setNotifyOpen(v => !v);
-            setMenuOpen(false);
-            setThemePopOpen(false);
-            setCalendarOpen(false);
-            setCtx(c => ({ ...c, open: false }));
-          }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.73 21a2 2 0 01-3.46 0" />
-          </svg>
-          {notices.length > 0 && <i className={styles.notifyBadge}>{notices.length}</i>}
-        </button>
-        <div
-          className={`${styles.themePop} ${themePopOpen ? styles.open : ""}`}
-          onClick={e => e.stopPropagation()}
-        >
-          {themes.map(t => (
-            <div
-              key={t.key}
-              className={`${styles.themeItem} ${theme === t.key ? styles.current : ""}`}
-              onClick={e => {
-                e.stopPropagation();
-                setTheme(t.key);
-                setThemePopOpen(false);
-              }}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <span className={styles.themeDot} style={{ background: t.color }} />
-              <span>{t.name}</span>
-            </div>
-          ))}
+              <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
+            </svg>
+          </button>
+          <div
+            className={`${styles.themePop} ${themePopOpen ? styles.open : ""}`}
+            onClick={e => e.stopPropagation()}
+          >
+            {themes.map(t => (
+              <div
+                key={t.key}
+                className={`${styles.themeItem} ${theme === t.key ? styles.current : ""}`}
+                onClick={e => {
+                  e.stopPropagation();
+                  setTheme(t.key);
+                  setThemePopOpen(false);
+                }}
+              >
+                <span className={styles.themeDot} style={{ background: t.color }} />
+                <span>{t.name}</span>
+              </div>
+            ))}
+          </div>
         </div>
         <div
           className={`${styles.calendarPop} ${calendarOpen ? styles.open : ""}`}
@@ -723,17 +806,7 @@ function HomeV3() {
             <strong>{timeStr}</strong>
             <span>{dateStr.replace(" 周", " 星期")}</span>
           </div>
-          <div className={styles.calDuty}>
-            <span className={styles.calDutyLabel}>今日值班</span>
-            <div className={styles.calDutyPeople}>
-              {todayDuty.map(p => (
-                <span key={p.name} className={styles.calDutyPerson}>
-                  <b>{p.name}</b>
-                  <i>{formatPhone(p.phone)}</i>
-                </span>
-              ))}
-            </div>
-          </div>
+
           <div className={styles.calHead}>
             <span className={styles.calTitle}>
               {calYear}年{calMon + 1}月
@@ -789,61 +862,19 @@ function HomeV3() {
             )}
           </div>
         </div>
-        <div
-          className={`${styles.notifyPop} ${notifyOpen ? styles.open : ""}`}
-          onClick={e => e.stopPropagation()}
-        >
-          <div className={styles.notifyHead}>
-            <span>通知</span>
-            <button
-              className={styles.notifyClear}
-              onClick={e => {
-                e.stopPropagation();
-                refreshMessages();
-              }}
-            >
-              刷新
-            </button>
-            {notices.length > 0 && (
-              <button
-                className={styles.notifyClear}
-                onClick={e => {
-                  e.stopPropagation();
-                  setNotices([]);
-                }}
-              >
-                全部清除
-              </button>
-            )}
-          </div>
-          {notices.length === 0 ? (
-            <div className={styles.notifyEmpty}>没有新通知</div>
-          ) : (
-            <div className={styles.notifyList}>
-              {notices.map(n => (
-                <div key={n.id} className={styles.noticeItem}>
-                  <div className={styles.noticeInfo}>
-                    <div className={styles.noticeTitle}>{n.title}</div>
-                    <div className={styles.noticeBody}>{n.body}</div>
-                  </div>
-                  <span className={styles.noticeTime}>{n.time}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
         <button
           className={`${styles.tbClock} ${calendarOpen ? styles.open : ""}`}
           onClick={e => {
             e.stopPropagation();
             setCalendarOpen(v => !v);
-            setNotifyOpen(false);
+
             setThemePopOpen(false);
             setMenuOpen(false);
             setCtx(c => ({ ...c, open: false }));
             setCalMonth(new Date(now.getFullYear(), now.getMonth(), 1));
           }}
         >
+
           <div className={styles.tbTime}>{dateStr} {hmsStr}</div>
         </button>
         <button
@@ -857,32 +888,50 @@ function HomeV3() {
       </div>
 
       <div
-        className={`${styles.startMenu} ${menuOpen ? styles.open : ""}`}
+        className={`${styles.globalSearchWrap} ${menuOpen ? styles.open : ""}`}
         onClick={e => e.stopPropagation()}
       >
-        <div className={styles.startMenuHead}>全部应用 // ALL MODULES</div>
-        <div className={styles.startMenuGrid}>
-          {desktopApps.map(app => (
-            <div
-              key={app.name}
-              className={styles.menuItem}
-              onClick={e => {
-                e.stopPropagation();
-                openApp(app);
-                setMenuOpen(false);
-              }}
-            >
-              <div className={styles.menuItemFigure}>
-                <Icon name={app.icon} />
+        <input
+          className={styles.globalSearch}
+          type="text"
+          value={globalSearch}
+          placeholder="智慧搜索：输入应用名称或描述…"
+          onChange={e => setGlobalSearch(e.target.value)}
+          autoFocus
+        />
+        {globalResults.length > 0 && (
+          <div className={styles.globalResults}>
+            {globalResults.map(app => (
+              <div
+                key={app.name}
+                className={styles.globalResultItem}
+                onClick={() => {
+                  if (installed[app.name]) openApp(app);
+                  else
+                    addNotice(
+                      app.name,
+                      "该应用尚未安装，请先在应用商店下载。"
+                    );
+                  setGlobalSearch("");
+                  setMenuOpen(false);
+                }}
+              >
+                <div className={styles.globalResultIcon}>
+                  <Icon name={app.icon} />
+                </div>
+                <div className={styles.globalResultInfo}>
+                  <div className={styles.globalResultName}>
+                    {app.name}
+                    {!installed[app.name] && (
+                      <span className={styles.globalResultTag}>未安装</span>
+                    )}
+                  </div>
+                  <div className={styles.globalResultDesc}>{app.desc}</div>
+                </div>
               </div>
-              <div className={styles.menuItemLabel}>{app.name}</div>
-            </div>
-          ))}
-        </div>
-        <div className={styles.startMenuFoot}>
-          <span>GLM · 在线</span>
-          <span>OPERATOR</span>
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div
@@ -999,6 +1048,39 @@ function HomeV3() {
                 提交申请
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {logoutConfirm && (
+        <div className={styles.modalMask} onClick={() => setLogoutConfirm(false)}>
+          <div className={styles.modal} onClick={e => e.stopPropagation()}>
+            <div className={styles.modalTitle}>退出系统</div>
+            <div className={styles.logoutText}>确定要退出智能指挥中心吗？</div>
+            <div className={styles.modalActions}>
+              <button className={styles.modalBtn} onClick={() => setLogoutConfirm(false)}>
+                取消
+              </button>
+              <button
+                className={`${styles.modalBtn} ${styles.modalPrimary}`}
+                onClick={() => {
+                  setLogoutConfirm(false);
+                  setLoggedOut(true);
+                }}
+              >
+                确定退出
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {loggedOut && (
+        <div className={styles.logoutOverlay}>
+          <div className={styles.logoutOverlayInner}>
+            <div className={styles.logoutOverlayIcon}>O</div>
+            <div className={styles.logoutOverlayTitle}>您已退出系统</div>
+            <button className={styles.logoutOverlayBtn} onClick={() => window.location.reload()}>
+              重新进入
+            </button>
           </div>
         </div>
       )}

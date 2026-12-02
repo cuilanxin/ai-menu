@@ -99,7 +99,7 @@
 .input {
   flex: 1;
   min-width: 0;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--input-bg);
   border: 1px solid rgba(var(--accent-rgb), 0.25);
   color: var(--text-primary);
   font-size: 12px;
@@ -184,7 +184,7 @@
 
 .richWrap {
   border: 1px solid rgba(var(--accent-rgb), 0.25);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--input-bg);
 }
 
 .richBar {
@@ -257,7 +257,7 @@
   }
 
   &:focus {
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--input-bg);
   }
 
   &:empty::before {
