@@ -1,0 +1,139 @@
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  padding: 10px 18px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 229, 255, 0.08);
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    width: 70%;
+    transform: translateX(-50%);
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--cyan) 50%, transparent);
+    box-shadow: 0 0 10px var(--cyan-glow);
+    pointer-events: none;
+  }
+}
+
+.logoMark {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  color: var(--cyan);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  background: var(--cyan-faint);
+  box-shadow: inset 0 0 12px var(--cyan-faint);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-shadow: 0 0 12px var(--cyan-glow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.duty {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.dutyLabel {
+  color: var(--cyan);
+  border: 1px solid var(--border-strong);
+  background: var(--cyan-faint);
+  padding: 3px 10px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 6px 100%);
+}
+
+.dutyStaff {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: color 0.25s, text-shadow 0.25s;
+
+  &:hover {
+    color: var(--cyan);
+    text-shadow: 0 0 10px var(--cyan-glow);
+  }
+
+  &:hover .dutyPhone {
+    color: var(--cyan-dim);
+    text-shadow: 0 0 8px var(--cyan-glow);
+  }
+}
+
+.dutyPhone {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s, text-shadow 0.25s;
+}
+
+.meta {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+
+  .clock {
+    color: var(--cyan);
+    text-shadow: 0 0 8px var(--cyan-glow);
+  }
+}
+
+.liveDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan-glow);
+  margin-right: 6px;
+  animation: pulse 2s ease-in-out infinite;
+  vertical-align: middle;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}

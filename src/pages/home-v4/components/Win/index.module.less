@@ -1,0 +1,230 @@
+.win {
+  position: absolute;
+  min-width: 380px;
+  min-height: 240px;
+  pointer-events: auto;
+  background: rgba(var(--win-rgb), 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    0 0 40px rgba(var(--accent-rgb), 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  animation: winIn 0.22s ease-out;
+}
+
+@keyframes winIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.active {
+  border-color: var(--border-strong);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.6),
+    0 0 48px rgba(var(--accent-rgb), 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.max {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100vw !important;
+  height: calc(100vh - 44px) !important;
+
+  .resizeL,
+  .resizeR,
+  .resizeB,
+  .resizeSe {
+    display: none;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(var(--accent-rgb), 0.06);
+  cursor: move;
+  flex-shrink: 0;
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 120px;
+    height: 1px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+}
+
+.barIcon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.barTitle {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barActions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.winBtn {
+  width: 44px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+  position: relative;
+
+  &::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 16px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-2px);
+    padding: 4px 9px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    color: var(--text-primary);
+    background: rgba(var(--win-rgb), 0.96);
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 20;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  &:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    transition-delay: 0.35s;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.close {
+  &:hover {
+    background: #c42b1c;
+    color: #fff;
+  }
+}
+
+.winBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.resizeL {
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  left: -3px;
+  bottom: 12px;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+.resizeR {
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  right: -3px;
+  bottom: 12px;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+.resizeB {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  bottom: -3px;
+  right: 12px;
+  height: 7px;
+  cursor: ns-resize;
+}
+
+.resizeSe {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+
+  &::before {
+    content: "";
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    transition: border-color 0.15s;
+  }
+
+  &:hover::before {
+    border-right-color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+}
