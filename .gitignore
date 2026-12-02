@@ -1,5 +1,5 @@
-.codeartsdoer/
-.security/
-dist/
-node_modules/
+/.codeartsdoer/
+/.security/
+/dist/
+/node_modules/
 
