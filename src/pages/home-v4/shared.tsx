@@ -4,6 +4,7 @@ import type { AppIconName, AppMeta, ThemeItem } from "./types";
 export const WIN_MIN_W = 380;
 export const WIN_MIN_H = 240;
 
+
 export const baseApps: AppMeta[] = [
   { name: "审批流转", desc: "申请审批与流程跟踪", icon: "check" },
   {

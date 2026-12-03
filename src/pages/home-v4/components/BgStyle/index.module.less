@@ -1,0 +1,121 @@
+.particles {
+  position: fixed;
+  inset: 0;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.bgGlow {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 35% at 50% -5%, rgba(var(--accent-rgb), 0.26), transparent),
+    radial-gradient(ellipse 40% 30% at 85% 105%, rgba(var(--glow2-rgb), 0.34), transparent),
+    radial-gradient(ellipse 40% 30% at 12% 105%, rgba(var(--glow2-rgb), 0.24), transparent);
+  pointer-events: none;
+}
+
+.grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(var(--accent-rgb), 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-rgb), 0.12) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 30%, #000 100%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 30%, #000 100%);
+  pointer-events: none;
+}
+
+.orbit {
+  position: fixed;
+  top: -160px;
+  right: -160px;
+  width: 460px;
+  height: 460px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.orbitRing {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(var(--accent-rgb), 0.6);
+
+  &:nth-child(1) {
+    inset: 0;
+    animation: spin 30s linear infinite;
+  }
+
+  &:nth-child(2) {
+    inset: 70px;
+    animation: spin 20s linear infinite reverse;
+  }
+
+  &:nth-child(3) {
+    inset: 140px;
+    animation: spin 14s linear infinite;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 16px var(--accent-glow), 0 0 32px var(--accent-glow);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stream1,
+.stream2,
+.stream3 {
+  position: fixed;
+  width: 70vw;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.75), transparent);
+  box-shadow: 0 0 24px var(--accent-glow);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stream1 {
+  top: 34%;
+  transform: rotate(-14deg);
+  animation: flow 9s linear infinite;
+}
+
+.stream2 {
+  top: 62%;
+  transform: rotate(-14deg);
+  animation: flow 12s linear infinite reverse;
+  opacity: 1;
+}
+
+.stream3 {
+  top: 46%;
+  transform: rotate(-14deg);
+  animation: flow 10s linear infinite reverse;
+  opacity: 0.75;
+}
+
+@keyframes flow {
+  from {
+    margin-left: -70vw;
+  }
+
+  to {
+    margin-left: 100vw;
+  }
+}
+

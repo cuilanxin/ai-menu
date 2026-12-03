@@ -3,53 +3,26 @@ import type { ChatMessage } from "@/types";
 import ChatBody from "./components/ChatBody";
 import ExpiredBody from "./components/ExpiredBody";
 import ModuleBody from "./components/ModuleBody";
-import ParticlesCanvas from "./components/ParticlesCanvas";
 import ResearchForm from "./components/ResearchForm";
 import Desktop from "./components/Desktop";
 import StoreBody from "./components/StoreBody";
 import Win from "./components/Win";
-import { Icon, allApps, baseApps, brighten, themes } from "./shared";
+import { Icon, allApps, baseApps, themes } from "./shared";
 import type { AppMeta, InstalledInfo, WinState } from "./types";
 import styles from "./index.module.less";
+import OnDutyPersonnel from "./components/OnDutyPersonnel";
+import { dutyRoster } from './mock'
+import { formatPhone } from "./utils";
+import Header from "./components/Header";
+import Messages from "./components/Messages";
+import BgStyle from "./components/BgStyle";
+import FooterTaskbar from "./components/FooterTaskbar";
 
 let nextId = 1;
 
-interface NoticeItem {
-  id: number;
-  title: string;
-  body: string;
-  time: string;
-}
 
-const initialNotices: NoticeItem[] = [
-  { id: 101, title: "告警中心", body: "3 号服务器 CPU 使用率超过 85%，请及时处理。", time: "10:24" },
-  { id: 102, title: "审批流转", body: "「设备维修申请」已提交，等待你的审批。", time: "09:56" },
-  { id: 103, title: "值班管理", body: "明日 08:00 值班交接，请提前确认排班。", time: "昨天" },
-  { id: 104, title: "系统消息", body: "桌面控制台已更新至最新版本。", time: "昨天" }
-];
 
-const dutyRoster: { name: string; phone: string }[][] = [
-  [{ name: "张伟", phone: "13800002048" }, { name: "李娜", phone: "13900006135" }],
-  [{ name: "王强", phone: "13700009021" }, { name: "赵敏", phone: "13600007789" }],
-  [
-    { name: "陈晨", phone: "13500003366" },
-    { name: "刘洋", phone: "18800005412" },
-    { name: "宋佳", phone: "13300008852" },
-    { name: "韩磊", phone: "18900007104" }
-  ],
-  [{ name: "孙浩", phone: "15000008874" }, { name: "周颖", phone: "18600002290" }],
-  [{ name: "吴斌", phone: "13900006053" }, { name: "郑爽", phone: "13700004108" }],
-  [
-    { name: "郑凯", phone: "15800009327" },
-    { name: "冯雪", phone: "13500006641" },
-    { name: "高峰", phone: "13600009918" }
-  ],
-  [{ name: "许磊", phone: "18600007519" }, { name: "何静", phone: "13900003086" }]
-];
 
-function formatPhone(phone: string): string {
-  return phone.replace(/^(\d{3})(\d{4})(\d{4})$/, "$1 $2 $3");
-}
 
 interface IconPos {
   x: number;
@@ -106,11 +79,6 @@ function HomeV3() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [themePopOpen, setThemePopOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
-
-  const [userPopOpen, setUserPopOpen] = useState(false);
-  const [logoutConfirm, setLogoutConfirm] = useState(false);
-  const [loggedOut, setLoggedOut] = useState(false);
-  const [msgLoading, setMsgLoading] = useState(false);
   const [calMonth, setCalMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   );
@@ -183,18 +151,6 @@ function HomeV3() {
     [addMsg, mockReply]
   );
 
-  const addNotice = useCallback((title: string, body: string) => {
-    setNotices(prev => [{ id: nextId++, title, body, time: "刚刚" }, ...prev]);
-  }, []);
-
-  function refreshMessages() {
-    if (msgLoading) return;
-    setMsgLoading(true);
-    setTimeout(() => {
-      setNotices(initialNotices);
-      setMsgLoading(false);
-    }, 600);
-  }
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
@@ -216,9 +172,6 @@ function HomeV3() {
       setThemePopOpen(false);
       setCalendarOpen(false);
 
-      setUserPopOpen(false);
-      setLogoutConfirm(false);
-
       setIconCtx(c => ({ ...c, open: false }));
       setCtx(c => (c.open ? { ...c, open: false } : c));
     };
@@ -229,7 +182,6 @@ function HomeV3() {
   const themeItem = themes.find(t => t.key === theme) ?? themes[0];
 
 
-  const [notices, setNotices] = useState<NoticeItem[]>(initialNotices);
   const [iconPositions, setIconPositions] = useState<Record<string, IconPos>>(() =>
     loadMap<IconPos>(ICON_POS_KEY)
   );
@@ -253,16 +205,7 @@ function HomeV3() {
   const desktopApps = allApps.filter(a => installed[a.name]);
 
   const [arrangeVersion, setArrangeVersion] = useState(0);
-  const [globalSearch, setGlobalSearch] = useState("");
 
-  const gkw = globalSearch.trim().toLowerCase();
-  const globalResults = gkw
-    ? allApps.filter(
-        a =>
-          a.name.toLowerCase().includes(gkw) ||
-          a.desc.toLowerCase().includes(gkw)
-      )
-    : [];
 
   useEffect(() => {
     try {
@@ -408,13 +351,11 @@ function HomeV3() {
       return;
     }
     setInstalled(prev => ({ ...prev, [app.name]: {} }));
-    addNotice(app.name, "应用已安装到桌面。");
   }
 
   function uninstallApp(name: string) {
     const app = allApps.find(a => a.name === name);
     if (app?.isCore) {
-      addNotice(name, "系统核心应用，不可卸载。");
       return;
     }
     setInstalled(prev => {
@@ -424,7 +365,6 @@ function HomeV3() {
     });
     if (wins[name]) closeWin(name);
     setSelectedIcon(cur => (cur === name ? null : cur));
-    addNotice(name, "应用已卸载。");
   }
 
   function startApply(app: AppMeta, mode: "install" | "renew") {
@@ -443,12 +383,7 @@ function HomeV3() {
     setInstalled(prev => ({ ...prev, [app.name]: { expireAt } }));
     if (applyMode === "renew" && wins[app.name]) closeWin(app.name);
     setApplyTarget(null);
-    addNotice(
-      app.name,
-      applyMode === "renew"
-        ? `申请人 ${applyName.trim()}（${formatPhone(applyPhone)}）的权限已续期，有效期 ${applyDays} 天。`
-        : `申请人 ${applyName.trim()}（${formatPhone(applyPhone)}）的申请已通过，应用已安装到桌面，有效期 ${applyDays} 天。`
-    );
+    
   }
 
   function handleIconCtxAct(act: "open" | "uninstall") {
@@ -492,7 +427,7 @@ function HomeV3() {
     if (act === "ai") {
       const aiApp = allApps.find(a => a.isAI);
       if (aiApp && installed[aiApp.name]) openApp(aiApp);
-      else addNotice("AI 助手", "AI 助手尚未安装，请先在应用商店下载。");
+      else alert("AI 助手 AI 助手尚未安装，请先在应用商店下载。");
     } else if (act === "minall") {
       setWins(prev => {
         const next: Record<string, WinState> = {};
@@ -539,210 +474,71 @@ function HomeV3() {
   const isToday = (d: number) =>
     calYear === now.getFullYear() && calMon === now.getMonth() && d === now.getDate();
   const dutyFor = (d: number) => dutyRoster[(d - 1) % dutyRoster.length];
-  const todayDuty = dutyFor(now.getDate());
 
 
   return (
     <div className={styles.root} data-theme={theme || undefined}>
-      <ParticlesCanvas
-        accentRgb={themeItem.rgb}
-        brightRgb={brighten(themeItem.rgb)}
+      <BgStyle themeItem={themeItem} />
+
+      <Header />
+
+      <Messages />
+
+      <FooterTaskbar />
+
+      <Desktop
+        key={arrangeVersion}
+        apps={desktopApps}
+        positions={iconPositions}
+        selectedIcon={selectedIcon}
+        onSelect={setSelectedIcon}
+        onOpen={openApp}
+        onDragEnd={handleIconDragEnd}
       />
-      <div className={styles.bgGlow} />
-      <div className={styles.grid} />
-      <div className={styles.orbit}>
-        <div className={styles.orbitRing} />
-        <div className={styles.orbitRing} />
-        <div className={styles.orbitRing} />
-      </div>
-      <div className={styles.stream1} />
-      <div className={styles.stream2} />
-      <div className={styles.stream3} />
 
-      <div className={styles.desktop} onContextMenu={handleCtx}>
-        <div className={styles.brand}>
-          <div className={styles.brandMark}>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-            </svg>
-          </div>
-          <div>
-            智能指挥中心
-            <div className={styles.brandMeta}>
-              DESKTOP CONSOLE · <span className={styles.liveDot} />SYSTEM ONLINE
-            </div>
-          </div>
-        </div>
-
-        <Desktop
-          key={arrangeVersion}
-          apps={desktopApps}
-          positions={iconPositions}
-          selectedIcon={selectedIcon}
-          onSelect={setSelectedIcon}
-          onOpen={openApp}
-          onDragEnd={handleIconDragEnd}
-        />
-
-        <div className={styles.winLayer}>
-          {Object.entries(wins).map(([name, w]) => (
-            <Win
-              key={name}
-              app={w.app}
-              state={w}
-              active={activeWin === name && !w.minimized}
-              onFront={() => focusWin(name)}
-              onMinimize={() => minimizeWin(name)}
-              onToggleMax={() => toggleMax(name)}
-              onClose={() => closeWin(name)}
-              onGeometry={geo => handleGeometry(name, geo)}
-            >
-              {w.expired ? (
-                <ExpiredBody app={w.app} onReapply={() => startApply(w.app, "renew")} />
-              ) : w.app.isAI ? (
-                <ChatBody messages={messages} locked={locked} onSend={handleSend} />
-              ) : w.app.isStore ? (
-                <StoreBody
-                  installed={installed}
-                  onDownload={downloadApp}
-                  onUninstall={uninstallApp}
-                  onOpen={name => {
-                    const target = allApps.find(a => a.name === name);
-                    if (target) openApp(target);
-                  }}
-                />
-              ) : w.app.isResearch ? (
-                <ResearchForm onNotify={addNotice} />
-              ) : (
-                <ModuleBody app={w.app} />
-              )}
-            </Win>
-          ))}
-        </div>
-      </div>
-
-
-      <div className={styles.topRight}>
-        <div className={styles.userWrap}>
-          <button
-            className={`${styles.userBtn} ${userPopOpen ? styles.open : ""}`}
-            title="用户信息"
-            onClick={e => {
-              e.stopPropagation();
-              setUserPopOpen(v => !v);
-              setMenuOpen(false);
-              setThemePopOpen(false);
-              setCalendarOpen(false);
-              setCtx(c => ({ ...c, open: false }));
-            }}
+      <div className={styles.winLayer}>
+        {Object.entries(wins).map(([name, w]) => (
+          <Win
+            key={name}
+            app={w.app}
+            state={w}
+            active={activeWin === name && !w.minimized}
+            onFront={() => focusWin(name)}
+            onMinimize={() => minimizeWin(name)}
+            onToggleMax={() => toggleMax(name)}
+            onClose={() => closeWin(name)}
+            onGeometry={geo => handleGeometry(name, geo)}
           >
-            <span className={styles.userAvatar}>O</span>
-            <span className={styles.userName}>OPERATOR</span>
-          </button>
-          <div
-            className={`${styles.userPop} ${userPopOpen ? styles.open : ""}`}
-            onClick={e => e.stopPropagation()}
-          >
-            <div className={styles.userPopInfo}>
-              <span className={styles.userAvatarBig}>O</span>
-              <div>
-                <div className={styles.userPopName}>OPERATOR</div>
-                <div className={styles.userPopRole}>系统管理员 · Administrator</div>
-              </div>
-            </div>
-            <button
-              className={styles.logoutBtn}
-              onClick={() => {
-                setUserPopOpen(false);
-                setLogoutConfirm(true);
-              }}
-            >
-              退出系统
-            </button>
-          </div>
-        </div>
-        <div className={styles.notifyPanel} onClick={e => e.stopPropagation()}>
-          <div className={styles.notifyHead}>
-            <span>通知</span>
-            <button
-              className={styles.notifyClear}
-              onClick={e => {
-                e.stopPropagation();
-                refreshMessages();
-              }}
-            >
-              刷新
-            </button>
-            {notices.length > 0 && (
-              <button
-                className={styles.notifyClear}
-                onClick={e => {
-                  e.stopPropagation();
-                  setNotices([]);
+            {w.expired ? (
+              <ExpiredBody app={w.app} onReapply={() => startApply(w.app, "renew")} />
+            ) : w.app.isAI ? (
+              <ChatBody messages={messages} locked={locked} onSend={handleSend} />
+            ) : w.app.isStore ? (
+              <StoreBody
+                installed={installed}
+                onDownload={downloadApp}
+                onUninstall={uninstallApp}
+                onOpen={name => {
+                  const target = allApps.find(a => a.name === name);
+                  if (target) openApp(target);
                 }}
-              >
-                全部清除
-              </button>
+              />
+            ) : w.app.isResearch ? (
+              <ResearchForm />
+            ) : (
+              <ModuleBody app={w.app} />
             )}
-          </div>
-          {notices.length === 0 ? (
-            <div className={styles.notifyEmpty}>没有新通知</div>
-          ) : (
-            <div className={styles.notifyList}>
-              {notices.map(n => (
-                <div key={n.id} className={styles.noticeItem}>
-                  <div className={styles.noticeInfo}>
-                    <div className={styles.noticeTitle}>{n.title}</div>
-                    <div className={styles.noticeBody}>{n.body}</div>
-                  </div>
-                  <span className={styles.noticeTime}>{n.time}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+          </Win>
+        ))}
       </div>
+
+      <OnDutyPersonnel />
 
       <div className={styles.taskbar}>
-        <button
-          className={`${styles.startBtn} ${menuOpen ? styles.open : ""}`}
-          onClick={e => {
-            e.stopPropagation();
-            setMenuOpen(v => !v);
-            setThemePopOpen(false);
-            setCalendarOpen(false);
+       
 
-            setCtx(c => ({ ...c, open: false }));
-          }}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          智慧搜索
-        </button>
-        <div className={styles.tbDuty}>
-          <span className={styles.tbDutyLabel}>当日值班：</span>
-          {todayDuty.map(p => (
-            <span key={p.name} className={styles.tbDutyPerson}>
-              {p.name} <i>{formatPhone(p.phone)}</i>
-            </span>
-          ))}
-        </div>
+        
+
         <div className={styles.tasks}>
           {Object.entries(wins).map(([name, w]) => (
             <button
@@ -887,52 +683,7 @@ function HomeV3() {
         />
       </div>
 
-      <div
-        className={`${styles.globalSearchWrap} ${menuOpen ? styles.open : ""}`}
-        onClick={e => e.stopPropagation()}
-      >
-        <input
-          className={styles.globalSearch}
-          type="text"
-          value={globalSearch}
-          placeholder="智慧搜索：输入应用名称或描述…"
-          onChange={e => setGlobalSearch(e.target.value)}
-          autoFocus
-        />
-        {globalResults.length > 0 && (
-          <div className={styles.globalResults}>
-            {globalResults.map(app => (
-              <div
-                key={app.name}
-                className={styles.globalResultItem}
-                onClick={() => {
-                  if (installed[app.name]) openApp(app);
-                  else
-                    addNotice(
-                      app.name,
-                      "该应用尚未安装，请先在应用商店下载。"
-                    );
-                  setGlobalSearch("");
-                  setMenuOpen(false);
-                }}
-              >
-                <div className={styles.globalResultIcon}>
-                  <Icon name={app.icon} />
-                </div>
-                <div className={styles.globalResultInfo}>
-                  <div className={styles.globalResultName}>
-                    {app.name}
-                    {!installed[app.name] && (
-                      <span className={styles.globalResultTag}>未安装</span>
-                    )}
-                  </div>
-                  <div className={styles.globalResultDesc}>{app.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      
 
       <div
         className={`${styles.ctxMenu} ${ctx.open ? styles.open : ""}`}
@@ -1051,39 +802,7 @@ function HomeV3() {
           </div>
         </div>
       )}
-      {logoutConfirm && (
-        <div className={styles.modalMask} onClick={() => setLogoutConfirm(false)}>
-          <div className={styles.modal} onClick={e => e.stopPropagation()}>
-            <div className={styles.modalTitle}>退出系统</div>
-            <div className={styles.logoutText}>确定要退出智能指挥中心吗？</div>
-            <div className={styles.modalActions}>
-              <button className={styles.modalBtn} onClick={() => setLogoutConfirm(false)}>
-                取消
-              </button>
-              <button
-                className={`${styles.modalBtn} ${styles.modalPrimary}`}
-                onClick={() => {
-                  setLogoutConfirm(false);
-                  setLoggedOut(true);
-                }}
-              >
-                确定退出
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {loggedOut && (
-        <div className={styles.logoutOverlay}>
-          <div className={styles.logoutOverlayInner}>
-            <div className={styles.logoutOverlayIcon}>O</div>
-            <div className={styles.logoutOverlayTitle}>您已退出系统</div>
-            <button className={styles.logoutOverlayBtn} onClick={() => window.location.reload()}>
-              重新进入
-            </button>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 }

@@ -1,0 +1,35 @@
+.tbDuty {
+  position: fixed;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
+  background: rgba(var(--win-rgb), 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  z-index: 50;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.tbDutyLabel {
+  font-size: 14px;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+.tbDutyPerson {
+  font-size: 14px;
+  color: var(--text-secondary);
+
+  i {
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+}

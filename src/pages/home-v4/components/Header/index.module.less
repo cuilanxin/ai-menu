@@ -1,0 +1,177 @@
+.desktop {
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 4px;
+  color: var(--accent-dim);
+  text-shadow: 0 0 12px var(--accent-glow);
+  pointer-events: none;
+}
+
+.brandMark {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  background: var(--accent-faint);
+  box-shadow: inset 0 0 12px var(--accent-faint);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.brandMeta {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.liveDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  margin-right: 6px;
+  animation: pulse 2s ease-in-out infinite;
+  vertical-align: middle;
+}
+
+.userWrap {
+  position: relative;
+}
+
+.userBtn {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  font-size: 12px;
+  letter-spacing: 1px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover,
+  &.open {
+    background: rgba(var(--accent-rgb), 0.14);
+    border-color: rgba(var(--accent-rgb), 0.45);
+  }
+}
+
+.userAvatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--accent-rgb), 0.2);
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.userName {
+  white-space: nowrap;
+}
+
+.userPop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 260px;
+  background: rgba(var(--win-rgb), 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 40px rgba(var(--accent-rgb), 0.08);
+  z-index: 4000;
+  display: none;
+  flex-direction: column;
+  animation: dropIn 0.18s ease-out;
+  padding-bottom: 8px;
+
+  &.open {
+    display: flex;
+  }
+}
+
+.userPopInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+
+.userAvatarBig {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--accent-rgb), 0.2);
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.userPopName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 1px;
+}
+
+.userPopRole {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+.logoutBtn {
+  margin: 8px 16px;
+  padding: 9px 0;
+  border: 1px solid rgba(226, 72, 60, 0.45);
+  background: rgba(226, 72, 60, 0.08);
+  color: #ff8f84;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    background: rgba(226, 72, 60, 0.18);
+    box-shadow: 0 0 12px rgba(226, 72, 60, 0.3);
+  }
+}
+

@@ -8,7 +8,7 @@ interface AttachmentItem {
 }
 
 interface ResearchFormProps {
-  onNotify: (title: string, body: string) => void;
+  onNotify?: (title: string, body: string) => void;
 }
 
 const RESEARCH_TYPES = ["警综案件", "110警情", "线索核查", "其他", "小案快破"];
@@ -151,7 +151,7 @@ function ResearchForm({ onNotify }: ResearchFormProps) {
 
   function submit() {
     if (!canSubmit) return;
-    onNotify(
+    onNotify?.(
       "发起研判",
       `研判任务「${todayStr} ${taskName.trim()}」（${type}）已提交，请求内容：${requests.join("、")}。`
     );

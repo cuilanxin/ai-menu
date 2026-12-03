@@ -1,0 +1,126 @@
+.topRight {
+  position: fixed;
+  top: 70px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.notifyPanel {
+  position: relative;
+  z-index: 50;
+  width: 340px;
+  background: rgba(var(--win-rgb), 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 40px rgba(var(--accent-rgb), 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.notifyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+
+  span {
+    font-weight: 600;
+  }
+}
+
+
+.notifyClear {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 2px 6px;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.notifyEmpty {
+  padding: 26px 14px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+}
+
+.notifyList {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(var(--accent-rgb), 0.3);
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+.noticeItem {
+  display: flex;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.12);
+  transition: background 0.12s;
+
+  &:hover {
+    background: rgba(var(--accent-rgb), 0.06);
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+
+.noticeInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.noticeTitle {
+  font-size: 14px;
+  // font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+}
+
+.noticeBody {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.noticeTime {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
